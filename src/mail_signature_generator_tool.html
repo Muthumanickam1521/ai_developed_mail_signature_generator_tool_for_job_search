@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Signature Studio — Job Search Edition</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0a8485;
+      --accent-hover: #086f70;
+      --radius: 12px;
+      --shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .noscript-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .preview-col {
+      position: sticky;
+      top: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-col {
+        position: static;
+        order: -1;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Tabs inside Controls Panel */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: #f1f5f9;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .panel {
+      padding: 18px 20px 20px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 10px;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="email"],
+    .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: #f1f5f9;
+    }
+
+    /* Color Controls */
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #fff inset;
+    }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .hex-input {
+      width: 110px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+      text-transform: uppercase;
+    }
+
+    /* Segmented Preset Buttons */
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .seg-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .seg-btn.active {
+      background: #f0fdfa;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-top: 1px solid #f1f5f9;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Email Preview Window */
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .email-meta {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .email-meta div {
+      margin-bottom: 3px;
+    }
+
+    .email-meta span {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .email-body {
+      padding: 22px 24px 28px;
+      background: #ffffff;
+      color: #1e293b;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .email-body.dark-preview {
+      background: #181a1f;
+      color: #e2e8f0;
+    }
+
+    .email-body.dark-preview .sig-box {
+      background: #1f232b;
+      border-color: #334155;
+    }
+
+    .email-body.dark-preview #signature-preview .sig-name {
+      color: #f8fafc !important;
+    }
+
+    .email-body.dark-preview #signature-preview .sig-muted {
+      color: #cbd5e1 !important;
+    }
+
+    .email-placeholder {
+      font-size: 13.5px;
+      margin: 0 0 18px;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .sig-box {
+      padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+
+    .sig-box-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin: 0 0 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 15px 22px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .status {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f766e;
+      width: 100%;
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .status.warn {
+      color: #b45309;
+    }
+
+    .code-drawer {
+      display: none;
+      padding: 16px 22px 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-top: 1px solid #1e293b;
+    }
+
+    .code-drawer.open {
+      display: block;
+    }
+
+    .code-drawer pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Email Signature Studio</h1>
+        <p>Gmail &amp; Outlook–safe HTML signature builder for job seekers</p>
+      </div>
+      <button type="button" class="btn-secondary" id="btn-reset">Reset Defaults</button>
+    </header>
+
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript is disabled in this viewer, so live editing controls are inactive—but your default signature is pre-rendered below. Open this file in Chrome, Safari, or Edge for full customization and one-click copy.
+      </div>
+    </noscript>
+
+    <div class="grid">
+      <!-- Controls Panel -->
+      <aside class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-details">Details</button>
+          <button type="button" class="tab-btn" data-tab="tab-colors">Colors</button>
+          <button type="button" class="tab-btn" data-tab="tab-layout">Layout</button>
+          <button type="button" class="tab-btn" data-tab="tab-photo">Photo</button>
+        </div>
+
+        <div class="panel">
+          <!-- TAB 1: DETAILS -->
+          <div class="tab-pane active" id="tab-details">
+            <div class="section-title">Identity</div>
+            <div class="field">
+              <label for="inp-name">Full Name</label>
+              <input type="text" id="inp-name" value="Alex Morgan" />
+            </div>
+
+            <div class="field">
+              <label for="inp-role">Role / Title</label>
+              <input type="text" id="inp-role" value="Data Scientist / ML Engineer" />
+            </div>
+
+            <div class="field">
+              <label for="inp-tagline">Tagline / Availability (Optional)</label>
+              <input type="text" id="inp-tagline" placeholder="e.g. Rigorous Math. Production Impact." value="" />
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="inp-location">Location</label>
+                <input type="text" id="inp-location" value="Bengaluru" />
+              </div>
+              <div class="field">
+                <label for="sel-loc-pos">Location Placement</label>
+                <select id="sel-loc-pos">
+                  <option value="inline" selected>Inline with Role</option>
+                  <option value="below">Separate Line</option>
+                  <option value="links">In Contact Row</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-title">Links &amp; Contact</div>
+            <div class="field">
+              <label for="inp-website">Website</label>
+              <input type="text" id="inp-website" value="alexmorgan.dev" />
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="inp-phone">Phone</label>
+                <input type="text" id="inp-phone" value="+1 (555) 123-4567" />
+              </div>
+              <div class="field">
+                <label for="inp-email">Email (Optional)</label>
+                <input type="email" id="inp-email" placeholder="you@example.com" value="" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inp-linkedin">LinkedIn URL</label>
+              <input type="url" id="inp-linkedin" value="https://linkedin.com/in/yourprofile" />
+            </div>
+
+            <div class="field">
+              <label for="inp-github">GitHub URL</label>
+              <input type="url" id="inp-github" value="https://github.com/yourusername" />
+            </div>
+          </div>
+
+          <!-- TAB 2: COLORS -->
+          <div class="tab-pane" id="tab-colors">
+            <div class="section-title">Accent Color Palette</div>
+            <div class="swatches" id="swatch-list">
+              <button type="button" class="swatch active" data-color="#0a8485" style="background:#0a8485;" title="Teal (#0A8485)"></button>
+              <button type="button" class="swatch" data-color="#059669" style="background:#059669;" title="Emerald (#059669)"></button>
+              <button type="button" class="swatch" data-color="#1d4ed8" style="background:#1d4ed8;" title="Cobalt Blue (#1D4ED8)"></button>
+              <button type="button" class="swatch" data-color="#4f46e5" style="background:#4f46e5;" title="Indigo (#4F46E5)"></button>
+              <button type="button" class="swatch" data-color="#334155" style="background:#334155;" title="Slate (#334155)"></button>
+              <button type="button" class="swatch" data-color="#111827" style="background:#111827;" title="Charcoal (#111827)"></button>
+              <button type="button" class="swatch" data-color="#9f1239" style="background:#9f1239;" title="Burgundy (#9F1239)"></button>
+              <button type="button" class="swatch" data-color="#b45309" style="background:#b45309;" title="Amber (#B45309)"></button>
+            </div>
+
+            <div class="field">
+              <label for="inp-accent-hex">Custom Color Picker or Hex Code</label>
+              <div class="color-picker-row">
+                <label class="color-picker-wrap" for="inp-accent">
+                  <input type="color" id="inp-accent" value="#0a8485" />
+                  <span>Pick</span>
+                </label>
+                <input type="text" id="inp-accent-hex" class="hex-input" value="#0A8485" maxlength="7" placeholder="#0A8485" />
+              </div>
+              <div class="hint">Click a preset circle, use Pick, or type any 6-digit hex code.</div>
+            </div>
+
+            <div class="section-title">Color Styling</div>
+            <div class="field">
+              <label for="sel-color-scope">Apply Accent Color To</label>
+              <select id="sel-color-scope">
+                <option value="standard" selected>Accent Line + Website + Avatar Ring</option>
+                <option value="icons">Accent Line + All Icons + Website</option>
+                <option value="full">Name + Accent Line + All Icons + Website</option>
+              </select>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="sel-name-color">Name Text Color</label>
+                <select id="sel-name-color">
+                  <option value="#1a252f" selected>Deep Charcoal</option>
+                  <option value="#0f172a">Midnight Slate</option>
+                  <option value="#000000">Pure Black</option>
+                  <option value="accent">Match Accent Color</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-text-color">Role &amp; Links Color</label>
+                <select id="sel-text-color">
+                  <option value="#5a6e7f" selected>Cool Slate</option>
+                  <option value="#475569">Neutral Gray</option>
+                  <option value="#334155">Dark Slate</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: LAYOUT & TYPOGRAPHY -->
+          <div class="tab-pane" id="tab-layout">
+            <div class="section-title">Signature Template</div>
+            <div class="seg-grid" id="layout-presets">
+              <button type="button" class="seg-btn active" data-layout="classic">Left Accent Bar</button>
+              <button type="button" class="seg-btn" data-layout="compact">Compact Single-Row</button>
+              <button type="button" class="seg-btn" data-layout="minimal">Text-Only Minimal</button>
+              <button type="button" class="seg-btn" data-layout="card">Tinted Card</button>
+            </div>
+
+            <div class="section-title">Accent Line &amp; Links</div>
+            <div class="row-2">
+              <div class="field">
+                <label for="sel-line-style">Accent Line Style</label>
+                <select id="sel-line-style">
+                  <option value="solid" selected>Solid Line</option>
+                  <option value="dashed">Dashed Line</option>
+                  <option value="double">Double Line</option>
+                  <option value="none">Hidden</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-line-width">Line Thickness</label>
+                <select id="sel-line-width">
+                  <option value="2">Thin (2px)</option>
+                  <option value="3" selected>Medium (3px)</option>
+                  <option value="4">Bold (4px)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="sel-link-style">Contact Links Format</label>
+                <select id="sel-link-style">
+                  <option value="label" selected>Icon + Label</option>
+                  <option value="handle">Icon + Handle</option>
+                  <option value="pills">Subtle Pills</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-divider">Divider Between Links</label>
+                <select id="sel-divider">
+                  <option value="space" selected>Clean Spacing</option>
+                  <option value="pipe">Vertical Pipe (|)</option>
+                  <option value="dot">Dot (&bull;)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="section-title">Typography</div>
+            <div class="row-2">
+              <div class="field">
+                <label for="sel-font">Font Family</label>
+                <select id="sel-font">
+                  <option value="system" selected>System Sans</option>
+                  <option value="arial">Arial / Helvetica</option>
+                  <option value="georgia">Georgia Serif</option>
+                  <option value="mono">Monospace</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-name-size">Name Size</label>
+                <select id="sel-name-size">
+                  <option value="16">16px (Compact)</option>
+                  <option value="18" selected>18px (Standard)</option>
+                  <option value="20">20px (Large)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <span>Show Website Icon</span>
+              <input type="checkbox" id="chk-site-icon" checked />
+            </div>
+          </div>
+
+          <!-- TAB 4: PHOTO / AVATAR -->
+          <div class="tab-pane" id="tab-photo">
+            <div class="section-title">Profile DP / Avatar</div>
+            <div class="toggle-row" style="border-top:none; padding-top:0;">
+              <span>Show Profile DP / Monogram</span>
+              <input type="checkbox" id="chk-dp" checked />
+            </div>
+
+            <div class="field">
+              <label for="inp-photo">Hosted Image URL (Recommended)</label>
+              <input type="url" id="inp-photo" placeholder="https://example.com/avatar.jpg" value="" />
+              <div class="upload-row">
+                <label class="btn-small" for="inp-file" style="margin:0; font-weight:500;">Preview Local Photo</label>
+                <input type="file" id="inp-file" accept="image/*" style="display:none;" />
+                <button type="button" class="btn-small" id="btn-clear-photo">Use Monogram</button>
+              </div>
+              <div class="hint">Upload your photo to a public URL (e.g., https://example.com/avatar.jpg) and paste it above so Gmail recipients see it.</div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="sel-dp-shape">Avatar Shape</label>
+                <select id="sel-dp-shape">
+                  <option value="circle" selected>Circle</option>
+                  <option value="rounded">Rounded Square</option>
+                  <option value="square">Square</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-dp-size">Avatar Size</label>
+                <select id="sel-dp-size">
+                  <option value="64">64px (Compact)</option>
+                  <option value="76" selected>76px (Standard)</option>
+                  <option value="88">88px (Large)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <span>Show Accent Border on Avatar</span>
+              <input type="checkbox" id="chk-dp-border" checked />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Live Email Preview -->
+      <main class="card preview-col">
+        <div class="window-bar">
+          <div class="dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="btn-light">Light Inbox</button>
+            <button type="button" class="mode-btn" id="btn-dark">Dark Inbox</button>
+          </div>
+        </div>
+
+        <div class="email-meta">
+          <div>To: <span>Hiring Manager</span></div>
+          <div>Subject: <span>Application — Data Scientist / ML Engineer</span></div>
+        </div>
+
+        <div class="email-body" id="email-body">
+          <p class="email-placeholder">
+            Hi Team,<br /><br />
+            Thanks for taking the time to connect. I’ve attached my resume and shared links to my portfolio and recent ML/LLM work below. Looking forward to speaking soon.<br /><br />
+            Best regards,
+          </p>
+          <div class="sig-box">
+            <div class="sig-box-label">Email Signature Preview</div>
+            <div id="signature-preview"><table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a252f;line-height:1.38;border-collapse:collapse;">
+  <tr>
+    <td valign="middle" style="padding:0 16px 0 0;"><table cellpadding="0" cellspacing="0" border="0" style="width:76px;height:76px;border-radius:50%;border:2px solid #0a8485;background-color:#f0fdfa;"><tr><td align="center" valign="middle" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:23px;font-weight:700;color:#0a8485;letter-spacing:0.5px;">MV</td></tr></table></td>
+    <td valign="middle" style="border-left:3px solid #0a8485;padding-left:15px;">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          <td class="sig-name" style="padding:0;font-size:18px;font-weight:700;color:#1a252f;letter-spacing:-0.2px;">Alex Morgan</td>
+        </tr>
+        <tr>
+          <td class="sig-muted" style="padding:2px 0 8px 0;font-size:13px;color:#5a6e7f;font-weight:500;">Data Scientist / ML Engineer <span style="color:#cbd5e1;padding:0 5px;">&bull;</span> Bengaluru</td>
+        </tr>
+        <tr>
+          <td style="padding:0 0 9px 0;font-size:13px;line-height:1.4;"><a href="https://alexmorgan.dev" target="_blank" style="color:#0a8485;text-decoration:none;font-weight:600;"><img src="https://img.icons8.com/ios-filled/32/0a8485/globe--v1.png" alt="Website" width="13" height="13" style="vertical-align:-2px;margin-right:6px;border:0;" />alexmorgan.dev</a></td>
+        </tr>
+        <tr>
+          <td style="padding:0;">
+            <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+              <tr>
+                <td style="padding:0 14px 0 0;font-size:12.5px;white-space:nowrap;vertical-align:middle;"><a class="sig-muted" href="tel:+15551234567" style="color:#5a6e7f;text-decoration:none;"><img src="https://img.icons8.com/ios-filled/32/5a6e7f/phone.png" alt="Phone" width="13" height="13" style="vertical-align:-2px;margin-right:5px;border:0;" />+1 (555) 123-4567</a></td>
+                <td style="padding:0 14px 0 0;font-size:12.5px;white-space:nowrap;vertical-align:middle;"><a class="sig-muted" href="https://linkedin.com/in/yourprofile" target="_blank" style="color:#5a6e7f;text-decoration:none;"><img src="https://img.icons8.com/ios-filled/32/5a6e7f/linkedin.png" alt="LinkedIn" width="14" height="14" style="vertical-align:-2px;margin-right:5px;border:0;" />LinkedIn</a></td>
+                <td style="padding:0;font-size:12.5px;white-space:nowrap;vertical-align:middle;"><a class="sig-muted" href="https://github.com/yourusername" target="_blank" style="color:#5a6e7f;text-decoration:none;"><img src="https://img.icons8.com/ios-filled/32/5a6e7f/github.png" alt="GitHub" width="14" height="14" style="vertical-align:-2px;margin-right:5px;border:0;" />GitHub</a></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btn-copy-rich">Copy Signature (for Gmail / Outlook)</button>
+          <button type="button" class="btn-secondary" id="btn-select">Select Signature</button>
+          <button type="button" class="btn-secondary" id="btn-toggle-html">View HTML</button>
+          <button type="button" class="btn-secondary" id="btn-copy-html">Copy Raw HTML</button>
+          <span class="status" id="status-msg"></span>
+        </div>
+
+        <div class="code-drawer" id="code-drawer">
+          <pre id="raw-html">&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;font-family:-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;color:#1a252f;line-height:1.38;border-collapse:collapse;&quot;&gt;
+  &lt;tr&gt;
+    &lt;td valign=&quot;middle&quot; style=&quot;padding:0 16px 0 0;&quot;&gt;&lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:76px;height:76px;border-radius:50%;border:2px solid #0a8485;background-color:#f0fdfa;&quot;&gt;&lt;tr&gt;&lt;td align=&quot;center&quot; valign=&quot;middle&quot; style=&quot;font-family:-apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif;font-size:23px;font-weight:700;color:#0a8485;letter-spacing:0.5px;&quot;&gt;MV&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;
+    &lt;td valign=&quot;middle&quot; style=&quot;border-left:3px solid #0a8485;padding-left:15px;&quot;&gt;
+      &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;border-collapse:collapse;&quot;&gt;
+        &lt;tr&gt;
+          &lt;td class=&quot;sig-name&quot; style=&quot;padding:0;font-size:18px;font-weight:700;color:#1a252f;letter-spacing:-0.2px;&quot;&gt;Alex Morgan&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td class=&quot;sig-muted&quot; style=&quot;padding:2px 0 8px 0;font-size:13px;color:#5a6e7f;font-weight:500;&quot;&gt;Data Scientist / ML Engineer &lt;span style=&quot;color:#cbd5e1;padding:0 5px;&quot;&gt;&amp;bull;&lt;/span&gt; Bengaluru&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td style=&quot;padding:0 0 9px 0;font-size:13px;line-height:1.4;&quot;&gt;&lt;a href=&quot;https://alexmorgan.dev&quot; target=&quot;_blank&quot; style=&quot;color:#0a8485;text-decoration:none;font-weight:600;&quot;&gt;&lt;img src=&quot;https://img.icons8.com/ios-filled/32/0a8485/globe--v1.png&quot; alt=&quot;Website&quot; width=&quot;13&quot; height=&quot;13&quot; style=&quot;vertical-align:-2px;margin-right:6px;border:0;&quot; /&gt;alexmorgan.dev&lt;/a&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;td style=&quot;padding:0;&quot;&gt;
+            &lt;table cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;border-collapse:collapse;&quot;&gt;
+              &lt;tr&gt;
+                &lt;td style=&quot;padding:0 14px 0 0;font-size:12.5px;white-space:nowrap;vertical-align:middle;&quot;&gt;&lt;a class=&quot;sig-muted&quot; href=&quot;tel:+15551234567&quot; style=&quot;color:#5a6e7f;text-decoration:none;&quot;&gt;&lt;img src=&quot;https://img.icons8.com/ios-filled/32/5a6e7f/phone.png&quot; alt=&quot;Phone&quot; width=&quot;13&quot; height=&quot;13&quot; style=&quot;vertical-align:-2px;margin-right:5px;border:0;&quot; /&gt;+1 (555) 123-4567&lt;/a&gt;&lt;/td&gt;
+                &lt;td style=&quot;padding:0 14px 0 0;font-size:12.5px;white-space:nowrap;vertical-align:middle;&quot;&gt;&lt;a class=&quot;sig-muted&quot; href=&quot;https://linkedin.com/in/yourprofile&quot; target=&quot;_blank&quot; style=&quot;color:#5a6e7f;text-decoration:none;&quot;&gt;&lt;img src=&quot;https://img.icons8.com/ios-filled/32/5a6e7f/linkedin.png&quot; alt=&quot;LinkedIn&quot; width=&quot;14&quot; height=&quot;14&quot; style=&quot;vertical-align:-2px;margin-right:5px;border:0;&quot; /&gt;LinkedIn&lt;/a&gt;&lt;/td&gt;
+                &lt;td style=&quot;padding:0;font-size:12.5px;white-space:nowrap;vertical-align:middle;&quot;&gt;&lt;a class=&quot;sig-muted&quot; href=&quot;https://github.com/yourusername&quot; target=&quot;_blank&quot; style=&quot;color:#5a6e7f;text-decoration:none;&quot;&gt;&lt;img src=&quot;https://img.icons8.com/ios-filled/32/5a6e7f/github.png&quot; alt=&quot;GitHub&quot; width=&quot;14&quot; height=&quot;14&quot; style=&quot;vertical-align:-2px;margin-right:5px;border:0;&quot; /&gt;GitHub&lt;/a&gt;&lt;/td&gt;
+              &lt;/tr&gt;
+            &lt;/table&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/table&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</pre>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "email_signature_studio_prefs_v3";
+
+      const els = {
+        name: document.getElementById("inp-name"),
+        role: document.getElementById("inp-role"),
+        tagline: document.getElementById("inp-tagline"),
+        location: document.getElementById("inp-location"),
+        locPos: document.getElementById("sel-loc-pos"),
+        website: document.getElementById("inp-website"),
+        phone: document.getElementById("inp-phone"),
+        email: document.getElementById("inp-email"),
+        linkedin: document.getElementById("inp-linkedin"),
+        github: document.getElementById("inp-github"),
+        accent: document.getElementById("inp-accent"),
+        accentHex: document.getElementById("inp-accent-hex"),
+        colorScope: document.getElementById("sel-color-scope"),
+        nameColor: document.getElementById("sel-name-color"),
+        textColor: document.getElementById("sel-text-color"),
+        lineStyle: document.getElementById("sel-line-style"),
+        lineWidth: document.getElementById("sel-line-width"),
+        linkStyle: document.getElementById("sel-link-style"),
+        divider: document.getElementById("sel-divider"),
+        font: document.getElementById("sel-font"),
+        nameSize: document.getElementById("sel-name-size"),
+        chkSiteIcon: document.getElementById("chk-site-icon"),
+        chkDp: document.getElementById("chk-dp"),
+        photo: document.getElementById("inp-photo"),
+        file: document.getElementById("inp-file"),
+        clearPhoto: document.getElementById("btn-clear-photo"),
+        dpShape: document.getElementById("sel-dp-shape"),
+        dpSize: document.getElementById("sel-dp-size"),
+        chkDpBorder: document.getElementById("chk-dp-border"),
+        preview: document.getElementById("signature-preview"),
+        rawHtml: document.getElementById("raw-html"),
+        drawer: document.getElementById("code-drawer"),
+        status: document.getElementById("status-msg"),
+        emailBody: document.getElementById("email-body"),
+        btnLight: document.getElementById("btn-light"),
+        btnDark: document.getElementById("btn-dark"),
+        btnCopyRich: document.getElementById("btn-copy-rich"),
+        btnSelect: document.getElementById("btn-select"),
+        btnToggleHtml: document.getElementById("btn-toggle-html"),
+        btnCopyHtml: document.getElementById("btn-copy-html"),
+        btnReset: document.getElementById("btn-reset"),
+      };
+
+      let currentLayout = "classic";
+      let localDataUrl = "";
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normalizeHex(raw) {
+        let v = String(raw || "").trim();
+        if (!v.startsWith("#")) v = "#" + v;
+        if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+          v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+        }
+        return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null;
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        return /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+      }
+
+      function extractHandle(url, fallback) {
+        const cleaned = String(url || "").trim().replace(/\/+$/, "");
+        if (!cleaned) return fallback;
+        const parts = cleaned.split("/");
+        return parts[parts.length - 1] || fallback;
+      }
+
+      function getInitials(name) {
+        const parts = (name || "MV").trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function getFontStack(key) {
+        if (key === "arial") return "Arial, Helvetica, sans-serif";
+        if (key === "georgia") return "Georgia, 'Times New Roman', serif";
+        if (key === "mono") return "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
+        return "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+      }
+
+      function hexToTint(hex) {
+        const clean = hex.replace("#", "");
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const mix = (c) => Math.round(c + (255 - c) * 0.94);
+        return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+      }
+
+      function setAccentColor(hex) {
+        const valid = normalizeHex(hex);
+        if (!valid) return;
+        els.accent.value = valid;
+        els.accentHex.value = valid.toUpperCase();
+        document.documentElement.style.setProperty("--accent", valid);
+        document.querySelectorAll(".swatch").forEach((s) => {
+          s.classList.toggle("active", (s.dataset.color || "").toLowerCase() === valid);
+        });
+        render();
+      }
+
+      function setLayout(layout) {
+        currentLayout = layout;
+        document.querySelectorAll("#layout-presets .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.layout === layout);
+        });
+        if (layout === "minimal") {
+          els.chkDp.checked = false;
+        } else if (layout === "classic" || layout === "compact" || layout === "card") {
+          els.chkDp.checked = true;
+        }
+        render();
+      }
+
+      function buildSignatureHtml() {
+        const name = escapeHtml(els.name.value.trim() || "Your Name");
+        const role = escapeHtml(els.role.value.trim());
+        const tagline = escapeHtml(els.tagline.value.trim());
+        const loc = escapeHtml(els.location.value.trim());
+        const locPos = els.locPos.value;
+        const phone = escapeHtml(els.phone.value.trim());
+        const phoneHref = phone.replace(/[^+\d]/g, "");
+        const email = escapeHtml(els.email.value.trim());
+        const siteRaw = els.website.value.trim();
+        const siteDisplay = escapeHtml(siteRaw.replace(/^https?:\/\//i, "").replace(/\/$/, ""));
+        const siteHref = escapeHtml(normalizeUrl(siteRaw));
+        const linkedinHref = escapeHtml(normalizeUrl(els.linkedin.value));
+        const githubHref = escapeHtml(normalizeUrl(els.github.value));
+
+        const accent = normalizeHex(els.accent.value) || "#0a8485";
+        const accentHex = accent.replace("#", "");
+        const colorScope = els.colorScope.value;
+        const textMuted = els.textColor.value || "#5a6e7f";
+        const mutedHex = textMuted.replace("#", "");
+        const nameColorVal =
+          colorScope === "full" || els.nameColor.value === "accent"
+            ? accent
+            : els.nameColor.value || "#1a252f";
+
+        const iconHex = colorScope === "icons" || colorScope === "full" ? accentHex : mutedHex;
+        const fontStack = getFontStack(els.font.value);
+        const nameSize = parseInt(els.nameSize.value, 10) || 18;
+
+        const showDp = els.chkDp.checked && currentLayout !== "minimal";
+        const dpSize = parseInt(els.dpSize.value, 10) || 76;
+        const dpShape = els.dpShape.value;
+        const dpRadius = dpShape === "circle" ? "50%" : dpShape === "rounded" ? "12px" : "2px";
+        const dpBorder = els.chkDpBorder.checked ? `2px solid ${accent}` : "1px solid #e2e8f0";
+        const photoSrc = els.photo.value.trim() || localDataUrl;
+        const initials = escapeHtml(getInitials(els.name.value));
+        const tintBg = hexToTint(accent);
+
+        const lineStyle = els.lineStyle.value;
+        const lineWidth = parseInt(els.lineWidth.value, 10) || 3;
+        const linkStyle = els.linkStyle.value;
+        const divider = els.divider.value;
+        const showSiteIcon = els.chkSiteIcon.checked;
+
+        const iconGlobe = `https://img.icons8.com/ios-filled/32/${accentHex}/globe--v1.png`;
+        const iconPhone = `https://img.icons8.com/ios-filled/32/${iconHex}/phone.png`;
+        const iconMail = `https://img.icons8.com/ios-filled/32/${iconHex}/new-post.png`;
+        const iconLinkedin = `https://img.icons8.com/ios-filled/32/${iconHex}/linkedin.png`;
+        const iconGithub = `https://img.icons8.com/ios-filled/32/${iconHex}/github.png`;
+        const iconPin = `https://img.icons8.com/ios-filled/32/${iconHex}/marker.png`;
+
+        let dpCell = "";
+        if (showDp) {
+          const dpInner = photoSrc
+            ? `<img src="${escapeHtml(photoSrc)}" alt="${name}" width="${dpSize}" height="${dpSize}" style="display:block;width:${dpSize}px;height:${dpSize}px;border-radius:${dpRadius};object-fit:cover;border:${dpBorder};" />`
+            : `<table cellpadding="0" cellspacing="0" border="0" style="width:${dpSize}px;height:${dpSize}px;border-radius:${dpRadius};border:${dpBorder};background-color:${tintBg};"><tr><td align="center" valign="middle" style="font-family:${fontStack};font-size:${Math.round(dpSize * 0.3)}px;font-weight:700;color:${accent};letter-spacing:0.5px;">${initials}</td></tr></table>`;
+          dpCell = `<td valign="middle" style="padding:0 16px 0 0;">${dpInner}</td>`;
+        }
+
+        const accentStyle =
+          lineStyle !== "none"
+            ? `border-left:${lineWidth}px ${lineStyle} ${accent};padding-left:15px;`
+            : "padding-left:0;";
+
+        let roleBlock = "";
+        if (loc && locPos === "inline") {
+          roleBlock = `<tr><td class="sig-muted" style="padding:2px 0 8px 0;font-size:13px;color:${textMuted};font-weight:500;">${role}${role ? ' <span style="color:#cbd5e1;padding:0 5px;">&bull;</span> ' : ""}${loc}</td></tr>`;
+        } else {
+          if (role) {
+            roleBlock += `<tr><td class="sig-muted" style="padding:2px 0 ${loc && locPos === "below" ? "2px" : "8px"} 0;font-size:13px;color:${textMuted};font-weight:500;">${role}</td></tr>`;
+          }
+          if (loc && locPos === "below") {
+            roleBlock += `<tr><td class="sig-muted" style="padding:0 0 8px 0;font-size:12px;color:${textMuted};">${loc}</td></tr>`;
+          }
+        }
+
+        const taglineRow = tagline
+          ? `<tr><td style="padding:0 0 8px 0;font-size:12px;font-style:italic;color:${textMuted};">${tagline}</td></tr>`
+          : "";
+
+        const siteImg = showSiteIcon
+          ? `<img src="${iconGlobe}" alt="Website" width="13" height="13" style="vertical-align:-2px;margin-right:6px;border:0;" />`
+          : "";
+
+        function formatLinkItem(href, iconUrl, alt, text, isTelOrMail) {
+          const targetAttr = isTelOrMail ? "" : ' target="_blank"';
+          const pillCss =
+            linkStyle === "pills"
+              ? `display:inline-block;padding:3px 8px;border-radius:6px;background-color:${tintBg};border:1px solid #e2e8f0;`
+              : "";
+          return `<a class="sig-muted" href="${href}"${targetAttr} style="color:${textMuted};text-decoration:none;${pillCss}"><img src="${iconUrl}" alt="${alt}" width="13" height="13" style="vertical-align:-2px;margin-right:5px;border:0;" />${text}</a>`;
+        }
+
+        const items = [];
+        if (currentLayout === "compact" && siteDisplay) {
+          items.push(
+            `<a href="${siteHref}" target="_blank" style="color:${accent};text-decoration:none;font-weight:600;">${siteImg}${siteDisplay}</a>`
+          );
+        }
+        if (phone) {
+          items.push(formatLinkItem(`tel:${phoneHref}`, iconPhone, "Phone", phone, true));
+        }
+        if (email) {
+          items.push(formatLinkItem(`mailto:${email}`, iconMail, "Email", email, true));
+        }
+        if (linkedinHref) {
+          const liText = linkStyle === "handle" ? escapeHtml(extractHandle(els.linkedin.value, "LinkedIn")) : "LinkedIn";
+          items.push(formatLinkItem(linkedinHref, iconLinkedin, "LinkedIn", liText, false));
+        }
+        if (githubHref) {
+          const ghText = linkStyle === "handle" ? escapeHtml(extractHandle(els.github.value, "GitHub")) : "GitHub";
+          items.push(formatLinkItem(githubHref, iconGithub, "GitHub", ghText, false));
+        }
+        if (loc && locPos === "links") {
+          items.push(
+            `<span class="sig-muted" style="color:${textMuted};"><img src="${iconPin}" alt="Location" width="13" height="13" style="vertical-align:-2px;margin-right:4px;border:0;" />${loc}</span>`
+          );
+        }
+
+        const sepHtml =
+          divider === "pipe"
+            ? `<td style="padding:0 8px;font-size:12px;color:#cbd5e1;vertical-align:middle;">|</td>`
+            : divider === "dot"
+            ? `<td style="padding:0 8px;font-size:12px;color:#cbd5e1;vertical-align:middle;">&bull;</td>`
+            : "";
+
+        const linkCells = items.map((item, idx) => {
+          const padRight = divider === "space" && idx < items.length - 1 ? "14px" : "0";
+          const cell = `<td style="padding:0 ${padRight} 0 0;font-size:12.5px;white-space:nowrap;vertical-align:middle;">${item}</td>`;
+          return idx < items.length - 1 && sepHtml ? cell + sepHtml : cell;
+        });
+
+        const siteRow =
+          currentLayout !== "compact" && siteDisplay
+            ? `<tr><td style="padding:0 0 9px 0;font-size:13px;line-height:1.4;"><a href="${siteHref}" target="_blank" style="color:${accent};text-decoration:none;font-weight:600;">${siteImg}${siteDisplay}</a></td></tr>`
+            : "";
+
+        const linksRow = linkCells.length
+          ? `<tr><td style="padding:0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${linkCells.join("")}</tr></table></td></tr>`
+          : "";
+
+        const cardWrapperStart =
+          currentLayout === "card"
+            ? `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${fontStack};color:#1a252f;line-height:1.38;border-collapse:separate;background-color:${tintBg};border:1px solid #cbd5e1;border-radius:10px;padding:14px 18px;">`
+            : `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${fontStack};color:#1a252f;line-height:1.38;border-collapse:collapse;">`;
+
+        return `${cardWrapperStart}
+  <tr>
+    ${dpCell}
+    <td valign="middle" style="${accentStyle}">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          <td class="sig-name" style="padding:0;font-size:${nameSize}px;font-weight:700;color:${nameColorVal};letter-spacing:-0.2px;">${name}</td>
+        </tr>
+        ${roleBlock}
+        ${taglineRow}
+        ${siteRow}
+        ${linksRow}
+      </table>
+    </td>
+  </tr>
+</table>`;
+      }
+
+      function savePrefs() {
+        try {
+          const data = {
+            name: els.name.value,
+            role: els.role.value,
+            tagline: els.tagline.value,
+            location: els.location.value,
+            locPos: els.locPos.value,
+            website: els.website.value,
+            phone: els.phone.value,
+            email: els.email.value,
+            linkedin: els.linkedin.value,
+            github: els.github.value,
+            accent: els.accent.value,
+            colorScope: els.colorScope.value,
+            nameColor: els.nameColor.value,
+            textColor: els.textColor.value,
+            lineStyle: els.lineStyle.value,
+            lineWidth: els.lineWidth.value,
+            linkStyle: els.linkStyle.value,
+            divider: els.divider.value,
+            font: els.font.value,
+            nameSize: els.nameSize.value,
+            chkSiteIcon: els.chkSiteIcon.checked,
+            chkDp: els.chkDp.checked,
+            photo: els.photo.value,
+            dpShape: els.dpShape.value,
+            dpSize: els.dpSize.value,
+            chkDpBorder: els.chkDpBorder.checked,
+            layout: currentLayout,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage errors in restricted iframes
+        }
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (d.name !== undefined) els.name.value = d.name;
+          if (d.role !== undefined) els.role.value = d.role;
+          if (d.tagline !== undefined) els.tagline.value = d.tagline;
+          if (d.location !== undefined) els.location.value = d.location;
+          if (d.locPos) els.locPos.value = d.locPos;
+          if (d.website !== undefined) els.website.value = d.website;
+          if (d.phone !== undefined) els.phone.value = d.phone;
+          if (d.email !== undefined) els.email.value = d.email;
+          if (d.linkedin !== undefined) els.linkedin.value = d.linkedin;
+          if (d.github !== undefined) els.github.value = d.github;
+          if (d.colorScope) els.colorScope.value = d.colorScope;
+          if (d.nameColor) els.nameColor.value = d.nameColor;
+          if (d.textColor) els.textColor.value = d.textColor;
+          if (d.lineStyle) els.lineStyle.value = d.lineStyle;
+          if (d.lineWidth) els.lineWidth.value = d.lineWidth;
+          if (d.linkStyle) els.linkStyle.value = d.linkStyle;
+          if (d.divider) els.divider.value = d.divider;
+          if (d.font) els.font.value = d.font;
+          if (d.nameSize) els.nameSize.value = d.nameSize;
+          if (typeof d.chkSiteIcon === "boolean") els.chkSiteIcon.checked = d.chkSiteIcon;
+          if (typeof d.chkDp === "boolean") els.chkDp.checked = d.chkDp;
+          if (d.photo !== undefined) els.photo.value = d.photo;
+          if (d.dpShape) els.dpShape.value = d.dpShape;
+          if (d.dpSize) els.dpSize.value = d.dpSize;
+          if (typeof d.chkDpBorder === "boolean") els.chkDpBorder.checked = d.chkDpBorder;
+          if (d.layout) {
+            currentLayout = d.layout;
+            document.querySelectorAll("#layout-presets .seg-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.layout === currentLayout);
+            });
+          }
+          if (d.accent) {
+            setAccentColor(d.accent);
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function render() {
+        const html = buildSignatureHtml();
+        els.preview.innerHTML = html;
+        els.rawHtml.textContent = html;
+        savePrefs();
+      }
+
+      function showStatus(msg, isWarn) {
+        els.status.textContent = msg;
+        els.status.classList.toggle("warn", Boolean(isWarn));
+        clearTimeout(showStatus._t);
+        showStatus._t = setTimeout(() => {
+          els.status.textContent = "";
+          els.status.classList.remove("warn");
+        }, 4500);
+      }
+
+      // Tab navigation
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          const pane = document.getElementById(btn.dataset.tab);
+          if (pane) pane.classList.add("active");
+        });
+      });
+
+      // Swatches
+      document.querySelectorAll("#swatch-list .swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setAccentColor(btn.dataset.color);
+        });
+      });
+
+      // Native color picker (listen to BOTH input and change for mobile + desktop)
+      ["input", "change"].forEach((evt) => {
+        els.accent.addEventListener(evt, () => setAccentColor(els.accent.value));
+      });
+
+      // Hex text input
+      els.accentHex.addEventListener("input", () => {
+        const valid = normalizeHex(els.accentHex.value);
+        if (valid) {
+          els.accent.value = valid;
+          document.documentElement.style.setProperty("--accent", valid);
+          document.querySelectorAll(".swatch").forEach((s) => {
+            s.classList.toggle("active", (s.dataset.color || "").toLowerCase() === valid);
+          });
+          render();
+        }
+      });
+      els.accentHex.addEventListener("blur", () => {
+        els.accentHex.value = (normalizeHex(els.accent.value) || "#0a8485").toUpperCase();
+      });
+
+      // Layout preset buttons
+      document.querySelectorAll("#layout-presets .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setLayout(btn.dataset.layout));
+      });
+
+      // All standard inputs & selects
+      [
+        els.name,
+        els.role,
+        els.tagline,
+        els.location,
+        els.website,
+        els.phone,
+        els.email,
+        els.linkedin,
+        els.github,
+        els.photo,
+      ].forEach((el) => el.addEventListener("input", render));
+
+      [
+        els.locPos,
+        els.colorScope,
+        els.nameColor,
+        els.textColor,
+        els.lineStyle,
+        els.lineWidth,
+        els.linkStyle,
+        els.divider,
+        els.font,
+        els.nameSize,
+        els.dpShape,
+        els.dpSize,
+        els.chkSiteIcon,
+        els.chkDp,
+        els.chkDpBorder,
+      ].forEach((el) => el.addEventListener("change", render));
+
+      // Local photo upload
+      els.file.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          localDataUrl = reader.result;
+          els.photo.value = "";
+          render();
+          showStatus("Local photo loaded for preview. Use a hosted URL before pasting into Gmail.", true);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      els.clearPhoto.addEventListener("click", () => {
+        localDataUrl = "";
+        els.photo.value = "";
+        els.file.value = "";
+        render();
+      });
+
+      // Inbox light/dark preview
+      els.btnLight.addEventListener("click", () => {
+        els.emailBody.classList.remove("dark-preview");
+        els.btnLight.classList.add("active");
+        els.btnDark.classList.remove("active");
+      });
+
+      els.btnDark.addEventListener("click", () => {
+        els.emailBody.classList.add("dark-preview");
+        els.btnDark.classList.add("active");
+        els.btnLight.classList.remove("active");
+      });
+
+      // Copy & Select actions
+      els.btnSelect.addEventListener("click", () => {
+        const range = document.createRange();
+        range.selectNodeContents(els.preview);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        showStatus("Selected! Press Ctrl+C / Cmd+C to copy.", false);
+      });
+
+      els.btnCopyRich.addEventListener("click", async () => {
+        const html = buildSignatureHtml();
+        const usingLocalPhoto = els.chkDp.checked && currentLayout !== "minimal" && !els.photo.value.trim() && Boolean(localDataUrl);
+        const successMsg = usingLocalPhoto
+          ? "Copied! Note: local preview photos won't load in Gmail — replace with a hosted URL."
+          : "Copied! Paste directly into Gmail or Outlook.";
+
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            const blobHtml = new Blob([html], { type: "text/html" });
+            const blobText = new Blob([els.preview.innerText], { type: "text/plain" });
+            await navigator.clipboard.write([new ClipboardItem({ "text/html": blobHtml, "text/plain": blobText })]);
+            showStatus(successMsg, usingLocalPhoto);
+            return;
+          }
+        } catch (err) {
+          // Fallback below
+        }
+        const range = document.createRange();
+        range.selectNodeContents(els.preview);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        const ok = document.execCommand("copy");
+        sel.removeAllRanges();
+        showStatus(ok ? successMsg : "Highlighted — press Ctrl+C / Cmd+C.", usingLocalPhoto);
+      });
+
+      els.btnToggleHtml.addEventListener("click", () => {
+        els.drawer.classList.toggle("open");
+        els.btnToggleHtml.textContent = els.drawer.classList.contains("open") ? "Hide HTML" : "View HTML";
+      });
+
+      els.btnCopyHtml.addEventListener("click", async () => {
+        const html = buildSignatureHtml();
+        try {
+          await navigator.clipboard.writeText(html);
+          showStatus("Raw HTML copied.", false);
+        } catch (err) {
+          els.drawer.classList.add("open");
+          els.btnToggleHtml.textContent = "Hide HTML";
+          showStatus("Clipboard blocked — copy from the HTML drawer below.", true);
+        }
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        localDataUrl = "";
+        els.name.value = "Alex Morgan";
+        els.role.value = "Data Scientist / ML Engineer";
+        els.tagline.value = "";
+        els.location.value = "Bengaluru";
+        els.locPos.value = "inline";
+        els.website.value = "alexmorgan.dev";
+        els.phone.value = "+1 (555) 123-4567";
+        els.email.value = "";
+        els.linkedin.value = "https://linkedin.com/in/yourprofile";
+        els.github.value = "https://github.com/yourusername";
+        els.colorScope.value = "standard";
+        els.nameColor.value = "#1a252f";
+        els.textColor.value = "#5a6e7f";
+        els.lineStyle.value = "solid";
+        els.lineWidth.value = "3";
+        els.linkStyle.value = "label";
+        els.divider.value = "space";
+        els.font.value = "system";
+        els.nameSize.value = "18";
+        els.chkSiteIcon.checked = true;
+        els.chkDp.checked = true;
+        els.photo.value = "";
+        els.file.value = "";
+        els.dpShape.value = "circle";
+        els.dpSize.value = "76";
+        els.chkDpBorder.checked = true;
+        setLayout("classic");
+        setAccentColor("#0a8485");
+        showStatus("Reset to default signature.", false);
+      });
+
+      loadPrefs();
+      render();
+    })();
+  </script>
+</body>
+</html>
